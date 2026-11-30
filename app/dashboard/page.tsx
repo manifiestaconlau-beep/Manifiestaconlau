@@ -6,7 +6,6 @@ import Masthead from '@/components/Masthead';
 import BottomNav from '@/components/BottomNav';
 import Link from 'next/link';
 import { getAccess } from '@/lib/access';
-import { hotmartCheckoutUrl } from '@/lib/hotmart';
 
 // Elige una afirmación "del día" de forma determinística: todas las usuarias
 // ven la misma afirmación en el mismo día (crea sentido de comunidad/ritual compartido),
@@ -79,12 +78,12 @@ export default async function DashboardPage() {
             🎁 Estás en tu prueba gratis:{' '}
             {access.trialDaysLeft === 1 ? 'te queda 1 día' : `te quedan ${access.trialDaysLeft} días`}.
           </p>
-          <a
-            href={hotmartCheckoutUrl(user.email)}
+          <Link
+            href="/suscripcion-vencida"
             className="inline-block mt-2 rounded-full bg-pink px-5 py-1.5 text-sm font-semibold hover:bg-pink/90 transition-colors"
           >
             Suscribirme ahora
-          </a>
+          </Link>
         </div>
       )}
 
