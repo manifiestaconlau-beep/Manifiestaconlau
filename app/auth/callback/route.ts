@@ -29,7 +29,11 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      // Link vencido, ya usado, o abierto en otro navegador/dispositivo
+      return NextResponse.redirect(new URL('/login?error=link', requestUrl.origin));
+    }
   }
 
   return NextResponse.redirect(new URL('/dashboard', requestUrl.origin));
