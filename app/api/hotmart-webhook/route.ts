@@ -43,7 +43,17 @@ export async function POST(req: NextRequest) {
     }
 
     const event = body?.event; // ej: 'PURCHASE_APPROVED'
-    const buyerEmail = body?.data?.buyer?.email;
+    // El email viaja en lugares distintos según el tipo de aviso: en las compras
+    // está en data.buyer; en los avisos de suscripción (cancelación, cambio de plan)
+    // está en data.subscriber.
+    const rawEmail =
+      body?.data?.buyer?.email ??
+      body?.data?.subscriber?.email ??
+      body?.data?.subscription?.subscriber?.email ??
+      body?.data?.user?.email ??
+      body?.data?.email;
+    const buyerEmail =
+      typeof rawEmail === 'string' && rawEmail.includes('@') ? rawEmail.trim().toLowerCase() : undefined;
     const transactionId = body?.data?.purchase?.transaction;
     const planName = body?.data?.subscription?.plan?.name || 'mensual';
 
@@ -54,7 +64,13 @@ export async function POST(req: NextRequest) {
       : new Date(Date.now() + 31 * 24 * 60 * 60 * 1000);
 
     if (!buyerEmail) {
-      return NextResponse.json({ error: 'Falta email del comprador' }, { status: 400 });
+      // Respondemos 200 para que Hotmart no reintente en bucle, pero dejamos el
+      // detalle en el registro de Vercel para poder diagnosticarlo.
+      console.error('Webhook Hotmart sin email reconocible:', {
+        event,
+        dataKeys: Object.keys(body?.data ?? {}),
+      });
+      return NextResponse.json({ ok: true, ignored: 'sin email' });
     }
 
     console.log('Webhook Hotmart recibido:', { event, buyerEmail, transactionId });
