@@ -153,7 +153,7 @@ export default function LoginForm() {
           <input
             type="email"
             required
-            placeholder="Tu email (el mismo de tu compra)"
+            placeholder="Tu email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-lg bg-white/10 border border-white/10 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-pink"
